@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrackWise - Intelligent Public Transit Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #1a2a6c;
+            --secondary: #fdbb2d;
+            --accent: #b21f1f;
+            --light: #f5f5f5;
+            --dark: #333;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--accent), var(--secondary));
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .welcome-section {
+            margin-bottom: 40px;
+        }
+        
+        .welcome-section h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+        
+        .welcome-section p {
+            color: var(--dark);
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .options-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .option-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            width: 300px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .option-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .option-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .option-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .option-card p {
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2a3b8c;
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover {
+            background: #ffcc44;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: var(--light);
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+        
+        .made-in-india {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .made-in-india img {
+            margin-left: 10px;
+            height: 24px;
+        }
+        
+        /* Staff Page Styles */
+        .staff-section, .admin-section, .public-section {
+            display: none;
+            padding: 30px;
+        }
+        
+        .form-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            max-width: 600px;
+        }
+        
+        .form-title {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        .journey-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .full-width {
+            grid-column: span 2;
+        }
+        
+        .location-permission {
+            text-align: center;
+            padding: 30px;
+            background: var(--light);
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .location-permission i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .location-permission h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .permission-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .dashboard {
+            text-align: center;
+        }
+        
+        .dashboard h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .journey-info {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+            margin-bottom: 25px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .info-value {
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        /* Admin Dashboard Styles */
+        .admin-dashboard {
+            display: none;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--primary);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .admin-content {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+        
+        .map-container {
+            height: 500px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+        
+        .admin-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .buses-list {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .buses-list h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .bus-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .bus-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .bus-route {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .bus-number {
+            background: var(--primary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .admin-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        /* Public Page Styles */
+        .search-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            max-width: 800px;
+        }
+        
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .results-section {
+            margin-top: 30px;
+        }
+        
+        .bus-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .bus-info {
+            flex: 2;
+        }
+        
+        .bus-actions {
+            flex: 1;
+            text-align: right;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+        }
+        
+        .notification.success {
+            border-left: 4px solid var(--success);
+        }
+        
+        .notification.error {
+            border-left: 4px solid var(--danger);
+        }
+        
+        @media (max-width: 968px) {
+            .admin-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .options-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .option-card {
+                width: 100%;
+                max-width: 400px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .journey-form, .search-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .full-width {
+                grid-column: span 1;
+            }
+            
+            .action-buttons, .permission-buttons, .admin-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification"></div>
+    
+    <div class="container">
+        <!-- Main Landing Page -->
+        <div class="header">
+            <div class="logo">TrackWise</div>
+            <div class="tagline">Intelligent Public Transit Management System</div>
+        </div>
+        
+        <div class="main-content" id="mainPage">
+            <div class="welcome-section">
+                <h2>Welcome to TrackWise</h2>
+                <p>TrackWise is an intelligent public transit management system that helps you track buses in real-time, manage staff, and provide seamless travel experience to passengers.</p>
+            </div>
+            
+            <div class="options-container">
+                <div class="option-card" onclick="showSection('staff')">
+                    <div class="option-icon">
+                        <i class="fas fa-bus"></i>
+                    </div>
+                    <h3>Staff Portal</h3>
+                    <p>Access the staff portal to manage journeys, update bus locations, and track routes.</p>
+                    <button class="btn btn-primary">Staff Login</button>
+                </div>
+                
+                <div class="option-card" onclick="showSection('admin')">
+                    <div class="option-icon">
+                        <i class="fas fa-user-cog"></i>
+                    </div>
+                    <h3>Administration</h3>
+                    <p>Access the admin portal to manage the system, view analytics, and monitor all buses.</p>
+                    <button class="btn btn-secondary">Admin Login</button>
+                </div>
+                
+                <div class="option-card" onclick="showSection('public')">
+                    <div class="option-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Public Access</h3>
+                    <p>Track buses, find routes, and get real-time information about your journey.</p>
+                    <button class="btn btn-success">Public Access</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Staff Section -->
+        <div class="staff-section" id="staffSection">
+            <div class="header">
+                <div class="logo">TrackWise</div>
+                <div class="tagline">Staff Portal - Journey Management</div>
+            </div>
+            
+            <div class="content">
+                <div class="welcome-section" id="staffWelcome">
+                    <h2>Staff Login</h2>
+                    <p>Please login or register to start your journey</p>
+                    
+                    <div class="form-container">
+                        <div class="form-group">
+                            <label for="staffUsername">Username</label>
+                            <input type="text" id="staffUsername" placeholder="Enter your username">
+                        </div>
+                        <div class="form-group">
+                            <label for="staffPassword">Password</label>
+                            <input type="password" id="staffPassword" placeholder="Enter your password">
+                        </div>
+                        <button class="btn btn-primary" onclick="staffLogin()">Login</button>
+                        <p style="text-align: center; margin-top: 15px;">
+                            Don't have an account? <a href="#" onclick="showStaffRegister()">Register here</a>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="form-container" id="staffRegisterForm" style="display: none;">
+                    <h2 class="form-title">Staff Registration</h2>
+                    <div class="form-group">
+                        <label for="staffRegUsername">Username</label>
+                        <input type="text" id="staffRegUsername" placeholder="Choose a username">
+                    </div>
+                    <div class="form-group">
+                        <label for="staffFullName">Full Name</label>
+                        <input type="text" id="staffFullName" placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="staffEmail">Email Address</label>
+                        <input type="email" id="staffEmail" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="staffPhone">Phone Number</label>
+                        <input type="tel" id="staffPhone" placeholder="Enter your phone number">
+                    </div>
+                    <div class="form-group">
+                        <label for="staffDepot">Bus Depot</label>
+                        <input type="text" id="staffDepot" placeholder="Enter your bus depot">
+                    </div>
+                    <div class="form-group">
+                        <label for="staffRegPassword">Password</label>
+                        <input type="password" id="staffRegPassword" placeholder="Create a password">
+                    </div>
+                    <div class="form-group">
+                        <label for="staffConfirmPassword">Confirm Password</label>
+                        <input type="password" id="staffConfirmPassword" placeholder="Confirm your password">
+                    </div>
+                    <button class="btn btn-primary" onclick="staffRegister()">Register</button>
+                    <p style="text-align: center; margin-top: 15px;">
+                        Already have an account? <a href="#" onclick="showStaffLogin()">Login here</a>
+                    </p>
+                </div>
+                
+                <div class="form-container" id="journeyForm" style="display: none;">
+                    <h2 class="form-title">Start Your Journey</h2>
+                    <div class="journey-form">
+                        <div class="form-group">
+                            <label for="startPoint">Starting Point</label>
+                            <input type="text" id="startPoint" placeholder="Journey starting point">
+                        </div>
+                        <div class="form-group">
+                            <label for="destination">Destination</label>
+                            <input type="text" id="destination" placeholder="Journey destination">
+                        </div>
+                        <div class="form-group">
+                            <label for="journeyRoute">Route of Journey</label>
+                            <input type="text" id="journeyRoute" placeholder="Route details">
+                        </div>
+                        <div class="form-group">
+                            <label for="highway">National Highway</label>
+                            <input type="text" id="highway" placeholder="e.g., NH44">
+                        </div>
+                        <div class="form-group">
+                            <label for="busNumber">Bus Number</label>
+                            <input type="text" id="busNumber" placeholder="Bus registration number">
+                        </div>
+                        <div class="form-group">
+                            <label for="busDepot">Bus Depot</label>
+                            <input type="text" id="busDepot" placeholder="Bus depot name">
+                        </div>
+                        <div class="form-group">
+                            <label for="driverName">Driver's Name</label>
+                            <input type="text" id="driverName" placeholder="Driver full name">
+                        </div>
+                        <div class="form-group">
+                            <label for="conductorName">Conductor's Name</label>
+                            <input type="text" id="conductorName" placeholder="Conductor full name">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary full-width" onclick="submitJourney()">Submit Journey Details</button>
+                </div>
+                
+                <div class="location-permission" id="locationPermission" style="display: none;">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h3>Location Access Required</h3>
+                    <p>To track your journey and provide better services, we need access to your location. Please allow location access and background location usage.</p>
+                    
+                    <div class="permission-buttons">
+                        <button class="btn btn-primary" onclick="allowLocation()">Allow Location Access</button>
+                        <button class="btn btn-secondary" onclick="denyLocation()">Deny</button>
+                    </div>
+                </div>
+                
+                <div class="dashboard" id="staffDashboard" style="display: none;">
+                    <h2>Current Journey Details</h2>
+                    
+                    <div class="journey-info">
+                        <div class="info-row">
+                            <span class="info-label">Starting Point:</span>
+                            <span class="info-value" id="displayStartPoint">Mumbai Central</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Destination:</span>
+                            <span class="info-value" id="displayDestination">Pune</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Route:</span>
+                            <span class="info-value" id="displayRoute">Mumbai to Pune</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">National Highway:</span>
+                            <span class="info-value" id="displayHighway">NH48</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Bus Number:</span>
+                            <span class="info-value" id="displayBusNumber">MH01AB1234</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Bus Depot:</span>
+                            <span class="info-value" id="displayBusDepot">Mumbai Central Depot</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Driver's Name:</span>
+                            <span class="info-value" id="displayDriverName">Rajesh Kumar</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Conductor's Name:</span>
+                            <span class="info-value" id="displayConductorName">Suresh Patel</span>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="startNewJourney()">
+                            <i class="fas fa-plus"></i> Start New Journey
+                        </button>
+                        <button class="btn btn-secondary" onclick="staffLogout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Admin Section -->
+        <div class="admin-section" id="adminSection">
+            <div class="header">
+                <div class="logo">TrackWise</div>
+                <div class="tagline">Administration Portal</div>
+            </div>
+            
+            <div class="content">
+                <div class="welcome-section" id="adminLoginSection">
+                    <h2>Admin Login</h2>
+                    <p>Please enter admin credentials to access the dashboard</p>
+                    
+                    <div class="form-container">
+                        <div class="form-group">
+                            <label for="adminUsername">Username</label>
+                            <input type="text" id="adminUsername" placeholder="Admin username">
+                        </div>
+                        <div class="form-group">
+                            <label for="adminPassword">Password</label>
+                            <input type="password" id="adminPassword" placeholder="Admin password">
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="adminLogin()">Login as Admin</button>
+                    </div>
+                </div>
+                
+                <div class="admin-dashboard" id="adminDashboard" style="display: none;">
+                    <div class="admin-header">
+                        <h2>Live Bus Tracking - India</h2>
+                        <div>
+                            <span style="margin-right: 15px;">Welcome, Admin</span>
+                            <button class="btn btn-secondary" onclick="adminLogout()">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-content">
+                        <div class="map-container">
+                            <div id="map"></div>
+                        </div>
+                        
+                        <div class="admin-sidebar">
+                            <div class="stats-card">
+                                <h3>System Statistics</h3>
+                                <div class="stat-item">
+                                    <span>Active Buses:</span>
+                                    <span id="activeBusesCount">5</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span>Total Routes:</span>
+                                    <span id="totalRoutes">12</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span>Online Staff:</span>
+                                    <span id="onlineStaff">8</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span>Today's Journeys:</span>
+                                    <span id="todaysJourneys">23</span>
+                                </div>
+                            </div>
+                            
+                            <div class="buses-list">
+                                <h3>Active Buses</h3>
+                                <div id="busesContainer">
+                                    <!-- Bus items will be added here dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-controls">
+                        <button class="btn btn-primary" onclick="refreshData()">
+                            <i class="fas fa-sync-alt"></i> Refresh Data
+                        </button>
+                        <button class="btn btn-success" onclick="simulateMovement()">
+                            <i class="fas fa-play"></i> Simulate Movement
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Public Section -->
+        <div class="public-section" id="publicSection">
+            <div class="header">
+                <div class="logo">TrackWise</div>
+                <div class="tagline">Public Bus Tracking</div>
+            </div>
+            
+            <div class="content">
+                <div class="welcome-section" id="publicWelcome">
+                    <h2>Public Access</h2>
+                    <p>Track buses, find routes, and get real-time information</p>
+                    
+                    <div class="form-container">
+                        <div class="form-group">
+                            <label for="publicUsername">Username</label>
+                            <input type="text" id="publicUsername" placeholder="Enter your username">
+                        </div>
+                        <div class="form-group">
+                            <label for="publicPassword">Password</label>
+                            <input type="password" id="publicPassword" placeholder="Enter your password">
+                        </div>
+                        <button class="btn btn-primary" onclick="publicLogin()">Login</button>
+                        <p style="text-align: center; margin-top: 15px;">
+                            Don't have an account? <a href="#" onclick="showPublicRegister()">Register here</a>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="form-container" id="publicRegisterForm" style="display: none;">
+                    <h2 class="form-title">Public Registration</h2>
+                    <div class="form-group">
+                        <label for="publicRegUsername">Username</label>
+                        <input type="text" id="publicRegUsername" placeholder="Choose a username">
+                    </div>
+                    <div class="form-group">
+                        <label for="publicFullName">Full Name</label>
+                        <input type="text" id="publicFullName" placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="publicEmail">Email Address</label>
+                        <input type="email" id="publicEmail" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="publicPhone">Phone Number</label>
+                        <input type="tel" id="publicPhone" placeholder="Enter your phone number">
+                    </div>
+                    <div class="form-group">
+                        <label for="publicRegPassword">Password</label>
+                        <input type="password" id="publicRegPassword" placeholder="Create a password">
+                    </div>
+                    <div class="form-group">
+                        <label for="publicConfirmPassword">Confirm Password</label>
+                        <input type="password" id="publicConfirmPassword" placeholder="Confirm your password">
+                    </div>
+                    <button class="btn btn-primary" onclick="publicRegister()">Register</button>
+                    <p style="text-align: center; margin-top: 15px;">
+                        Already have an account? <a href="#" onclick="showPublicLogin()">Login here</a>
+                    </p>
+                </div>
+                
+                <div id="publicDashboard" style="display: none;">
+                    <div class="search-section">
+                        <h2 class="form-title">Find Your Bus</h2>
+                        <div class="search-form">
+                            <div class="form-group">
+                                <label for="fromStation">From Station</label>
+                                <input type="text" id="fromStation" placeholder="Starting point">
+                            </div>
+                            <div class="form-group">
+                                <label for="toStation">To Station</label>
+                                <input type="text" id="toStation" placeholder="Destination">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary full-width" onclick="searchBuses()">Search Buses</button>
+                    </div>
+                    
+                    <div class="results-section" id="searchResults" style="display: none;">
+                        <h2 class="form-title">Available Buses</h2>
+                        <div id="busesList">
+                            <!-- Bus results will be added here dynamically -->
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="publicLogout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2023 TrackWise - Intelligent Public Transit Management System | Developed for Safe and Efficient Bus Operations</p>
+            <div class="made-in-india">
+                Made in India
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="24" height="24">
+                    <path fill="#FF9933" d="M0 0h900v200H0z"/>
+                    <path fill="#FFF" d="M0 200h900v200H0z"/>
+                    <path fill="#138808" d="M0 400h900v200H0z"/>
+                    <circle cx="450" cy="300" r="85" fill="#000080"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Simulated backend data storage
+        const backend = {
+            staff: [
+                { username: "staff1", password: "password1", name: "Rajesh Kumar", email: "rajesh@example.com", phone: "9876543210", depot: "Mumbai Central" }
+            ],
+            public: [
+                { username: "user1", password: "password1", name: "Amit Sharma", email: "amit@example.com", phone: "9876543211" }
+            ],
+            admin: { username: "BCS2024261", password: "BCS2024261" },
+            journeys: [],
+            buses: [],
+            stats: {
+                activeBuses: 5,
+                totalRoutes: 12,
+                onlineStaff: 8,
+                todaysJourneys: 23
+            }
+        };
+        
+        // Map variables
+        let map;
+        let markers = {};
+        let locationUpdateInterval;
+        
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification ' + type;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Show section based on user selection
+        function showSection(section) {
+            document.getElementById('mainPage').style.display = 'none';
+            document.getElementById('staffSection').style.display = 'none';
+            document.getElementById('adminSection').style.display = 'none';
+            document.getElementById('publicSection').style.display = 'none';
+            
+            if (section === 'staff') {
+                document.getElementById('staffSection').style.display = 'block';
+                showStaffLogin();
+            } else if (section === 'admin') {
+                document.getElementById('adminSection').style.display = 'block';
+            } else if (section === 'public') {
+                document.getElementById('publicSection').style.display = 'block';
+                showPublicLogin();
+            }
+        }
+        
+        // Go back to main page
+        function goToMainPage() {
+            document.getElementById('mainPage').style.display = 'block';
+            document.getElementById('staffSection').style.display = 'none';
+            document.getElementById('adminSection').style.display = 'none';
+            document.getElementById('publicSection').style.display = 'none';
+        }
+        
+        // Staff functions
+        function showStaffLogin() {
+            document.getElementById('staffWelcome').style.display = 'block';
+            document.getElementById('staffRegisterForm').style.display = 'none';
+            document.getElementById('journeyForm').style.display = 'none';
+            document.getElementById('locationPermission').style.display = 'none';
+            document.getElementById('staffDashboard').style.display = 'none';
+        }
+        
+        function showStaffRegister() {
+            document.getElementById('staffWelcome').style.display = 'none';
+            document.getElementById('staffRegisterForm').style.display = 'block';
+            document.getElementById('journeyForm').style.display = 'none';
+            document.getElementById('locationPermission').style.display = 'none';
+            document.getElementById('staffDashboard').style.display = 'none';
+        }
+        
+        function staffLogin() {
+            const username = document.getElementById('staffUsername').value;
+            const password = document.getElementById('staffPassword').value;
+            
+            const user = backend.staff.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                document.getElementById('staffWelcome').style.display = 'none';
+                document.getElementById('journeyForm').style.display = 'block';
+                showNotification('Login successful!', 'success');
+            } else {
+                showNotification('Invalid username or password', 'error');
+            }
+        }
+        
+        function staffRegister() {
+            // Fixed: Use the registration form's username field instead of the login form's
+            const username = document.getElementById('staffRegUsername').value;
+            const password = document.getElementById('staffRegPassword').value;
+            const confirmPassword = document.getElementById('staffConfirmPassword').value;
+            const fullName = document.getElementById('staffFullName').value;
+            const email = document.getElementById('staffEmail').value;
+            const phone = document.getElementById('staffPhone').value;
+            const depot = document.getElementById('staffDepot').value;
+            
+            if (!username || !password || !confirmPassword || !fullName || !email || !phone || !depot) {
+                showNotification('Please fill all fields', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match', 'error');
+                return;
+            }
+            
+            backend.staff.push({ username, password, name: fullName, email, phone, depot });
+            showNotification('Registration successful! Please login.', 'success');
+            showStaffLogin();
+        }
+        
+        function submitJourney() {
+            const startPoint = document.getElementById('startPoint').value;
+            const destination = document.getElementById('destination').value;
+            const journeyRoute = document.getElementById('journeyRoute').value;
+            const highway = document.getElementById('highway').value;
+            const busNumber = document.getElementById('busNumber').value;
+            const busDepot = document.getElementById('busDepot').value;
+            const driverName = document.getElementById('driverName').value;
+            const conductorName = document.getElementById('conductorName').value;
+            
+            if (!startPoint || !destination || !journeyRoute || !highway || !busNumber || !busDepot || !driverName || !conductorName) {
+                showNotification('Please fill all journey details', 'error');
+                return;
+            }
+            
+            // Update dashboard with journey details
+            document.getElementById('displayStartPoint').textContent = startPoint;
+            document.getElementById('displayDestination').textContent = destination;
+            document.getElementById('displayRoute').textContent = journeyRoute;
+            document.getElementById('displayHighway').textContent = highway;
+            document.getElementById('displayBusNumber').textContent = busNumber;
+            document.getElementById('displayBusDepot').textContent = busDepot;
+            document.getElementById('displayDriverName').textContent = driverName;
+            document.getElementById('displayConductorName').textContent = conductorName;
+            
+            // Store journey in backend
+            backend.journeys.push({
+                startPoint, destination, journeyRoute, highway, busNumber, busDepot, driverName, conductorName,
+                startTime: new Date()
+            });
+            
+            // Add the bus to the backend
+            if (!backend.buses.some(bus => bus.busNumber === busNumber)) {
+                backend.buses.push({
+                    busNumber: busNumber,
+                    route: journeyRoute,
+                    driver: driverName,
+                    conductor: conductorName,
+                    location: { lat: 19.0760, lng: 72.8777 }, // Default to Mumbai
+                    active: true
+                });
+            }
+            
+            document.getElementById('journeyForm').style.display = 'none';
+            document.getElementById('locationPermission').style.display = 'block';
+        }
+        
+        function allowLocation() {
+            showNotification('Location access allowed. You can now track your journey.', 'success');
+            
+            // Start location tracking (simulated)
+            const busNumber = document.getElementById('busNumber').value;
+            const bus = backend.buses.find(b => b.busNumber === busNumber);
+            if (bus) {
+                bus.active = true;
+                startLocationUpdates(bus);
+            }
+            
+            document.getElementById('locationPermission').style.display = 'none';
+            document.getElementById('staffDashboard').style.display = 'block';
+        }
+        
+        function denyLocation() {
+            showNotification('Some features may not work without location access.', 'error');
+            document.getElementById('locationPermission').style.display = 'none';
+            document.getElementById('staffDashboard').style.display = 'block';
+        }
+        
+        function startLocationUpdates(bus) {
+            // Clear any existing interval for this bus
+            if (locationUpdateInterval) {
+                clearInterval(locationUpdateInterval);
+            }
+            
+            // Update location every 5 seconds
+            locationUpdateInterval = setInterval(() => {
+                // Simulate movement by slightly changing coordinates
+                bus.location.lat += (Math.random() - 0.5) * 0.001;
+                bus.location.lng += (Math.random() - 0.5) * 0.001;
+                
+                // Update map if admin is logged in
+                if (map && markers[bus.busNumber]) {
+                    markers[bus.busNumber].setLatLng([bus.location.lat, bus.location.lng]);
+                }
+            }, 5000);
+        }
+        
+        function startNewJourney() {
+            document.getElementById('staffDashboard').style.display = 'none';
+            document.getElementById('journeyForm').style.display = 'block';
+            
+            // Clear form fields
+            document.getElementById('startPoint').value = '';
+            document.getElementById('destination').value = '';
+            document.getElementById('journeyRoute').value = '';
+            document.getElementById('highway').value = '';
+            document.getElementById('busNumber').value = '';
+            document.getElementById('busDepot').value = '';
+            document.getElementById('driverName').value = '';
+            document.getElementById('conductorName').value = '';
+        }
+        
+        function staffLogout() {
+            // Set bus to inactive
+            const busNumber = document.getElementById('displayBusNumber').textContent;
+            const bus = backend.buses.find(b => b.busNumber === busNumber);
+            if (bus) {
+                bus.active = false;
+            }
+            
+            // Clear location updates
+            if (locationUpdateInterval) {
+                clearInterval(locationUpdateInterval);
+            }
+            
+            showNotification('Logged out successfully', 'success');
+            showStaffLogin();
+        }
+        
+        // Admin functions
+        function adminLogin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (username === backend.admin.username && password === backend.admin.password) {
+                document.getElementById('adminLoginSection').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'block';
+                initMap();
+                updateBusesList();
+                updateStats();
+                showNotification('Admin login successful!', 'success');
+            } else {
+                showNotification('Invalid admin credentials. Use Username: BCS2024261, Password: BCS2024261', 'error');
+            }
+        }
+        
+        function adminLogout() {
+            document.getElementById('adminLoginSection').style.display = 'block';
+            document.getElementById('adminDashboard').style.display = 'none';
+            
+            // Clear the map
+            if (map) {
+                map.remove();
+                map = null;
+            }
+            
+            markers = {};
+            showNotification('Admin logged out', 'success');
+        }
+        
+        // Initialize map
+        function initMap() {
+            map = L.map('map').setView([20.5937, 78.9629], 5); // Center on India
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Add initial markers for active buses
+            backend.buses.filter(bus => bus.active).forEach(bus => {
+                addBusToMap(bus);
+            });
+        }
+        
+        // Add a bus to the map
+        function addBusToMap(bus) {
+            const marker = L.marker([bus.location.lat, bus.location.lng])
+                .addTo(map)
+                .bindPopup(`<b>Bus ${bus.busNumber}</b><br>Route: ${bus.route}<br>Driver: ${bus.driver}`);
+            
+            markers[bus.busNumber] = marker;
+        }
+        
+        // Update buses list
+        function updateBusesList() {
+            const container = document.getElementById('busesContainer');
+            container.innerHTML = '';
+            
+            const activeBuses = backend.buses.filter(bus => bus.active);
+            
+            if (activeBuses.length === 0) {
+                container.innerHTML = '<p>No active buses at the moment.</p>';
+                return;
+            }
+            
+            activeBuses.forEach(bus => {
+                const busElement = document.createElement('div');
+                busElement.className = 'bus-item';
+                busElement.innerHTML = `
+                    <div>
+                        <div class="bus-route">${bus.route}</div>
+                        <div>Driver: ${bus.driver}</div>
+                    </div>
+                    <div class="bus-number">${bus.busNumber}</div>
+                `;
+                
+                busElement.addEventListener('click', () => {
+                    map.setView([bus.location.lat, bus.location.lng], 10);
+                    markers[bus.busNumber].openPopup();
+                });
+                
+                container.appendChild(busElement);
+            });
+        }
+        
+        // Update statistics
+        function updateStats() {
+            document.getElementById('activeBusesCount').textContent = backend.buses.filter(bus => bus.active).length;
+            document.getElementById('totalRoutes').textContent = backend.stats.totalRoutes;
+            document.getElementById('onlineStaff').textContent = backend.stats.onlineStaff;
+            document.getElementById('todaysJourneys').textContent = backend.stats.todaysJourneys;
+        }
+        
+        // Refresh data
+        function refreshData() {
+            updateBusesList();
+            updateStats();
+            showNotification('Data refreshed successfully', 'success');
+        }
+        
+        // Simulate bus movement
+        function simulateMovement() {
+            backend.buses.filter(bus => bus.active).forEach(bus => {
+                // Randomly change location slightly
+                bus.location.lat += (Math.random() - 0.5) * 0.1;
+                bus.location.lng += (Math.random() - 0.5) * 0.1;
+                
+                // Update marker position
+                if (markers[bus.busNumber]) {
+                    markers[bus.busNumber].setLatLng([bus.location.lat, bus.location.lng]);
+                }
+            });
+            
+            showNotification('Bus movement simulated', 'success');
+        }
+        
+        // Public functions
+        function showPublicLogin() {
+            document.getElementById('publicWelcome').style.display = 'block';
+            document.getElementById('publicRegisterForm').style.display = 'none';
+            document.getElementById('publicDashboard').style.display = 'none';
+        }
+        
+        function showPublicRegister() {
+            document.getElementById('publicWelcome').style.display = 'none';
+            document.getElementById('publicRegisterForm').style.display = 'block';
+            document.getElementById('publicDashboard').style.display = 'none';
+        }
+        
+        function publicLogin() {
+            const username = document.getElementById('publicUsername').value;
+            const password = document.getElementById('publicPassword').value;
+            
+            const user = backend.public.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                document.getElementById('publicWelcome').style.display = 'none';
+                document.getElementById('publicDashboard').style.display = 'block';
+                showNotification('Login successful!', 'success');
+            } else {
+                showNotification('Invalid username or password', 'error');
+            }
+        }
+        
+        function publicRegister() {
+            const username = document.getElementById('publicRegUsername').value;
+            const password = document.getElementById('publicRegPassword').value;
+            const confirmPassword = document.getElementById('publicConfirmPassword').value;
+            const fullName = document.getElementById('publicFullName').value;
+            const email = document.getElementById('publicEmail').value;
+            const phone = document.getElementById('publicPhone').value;
+            
+            if (!username || !password || !confirmPassword || !fullName || !email || !phone) {
+                showNotification('Please fill all fields', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match', 'error');
+                return;
+            }
+            
+            backend.public.push({ username, password, name: fullName, email, phone });
+            showNotification('Registration successful! Please login.', 'success');
+            showPublicLogin();
+        }
+        
+        function searchBuses() {
+            const fromStation = document.getElementById('fromStation').value;
+            const toStation = document.getElementById('toStation').value;
+            
+            if (!fromStation || !toStation) {
+                showNotification('Please enter both from and to stations', 'error');
+                return;
+            }
+            
+            // Filter buses based on route (simulated)
+            const filteredBuses = backend.buses.filter(bus => 
+                bus.active && bus.route.toLowerCase().includes(fromStation.toLowerCase()) && 
+                bus.route.toLowerCase().includes(toStation.toLowerCase())
+            );
+            
+            const busesList = document.getElementById('busesList');
+            busesList.innerHTML = '';
+            
+            if (filteredBuses.length === 0) {
+                busesList.innerHTML = '<p>No buses found for the selected route.</p>';
+            } else {
+                filteredBuses.forEach(bus => {
+                    const busElement = document.createElement('div');
+                    busElement.className = 'bus-card';
+                    busElement.innerHTML = `
+                        <div class="bus-info">
+                            <h3>${bus.route}</h3>
+                            <p>Bus Number: ${bus.busNumber}</p>
+                        </div>
+                        <div class="bus-actions">
+                            <button class="btn btn-primary" onclick="viewBusLocation('${bus.busNumber}')">View Location</button>
+                        </div>
+                    `;
+                    busesList.appendChild(busElement);
+                });
+            }
+            
+            document.getElementById('searchResults').style.display = 'block';
+        }
+        
+        function viewBusLocation(busNumber) {
+            // In a real application, this would show the bus location on a map
+            showNotification(`Showing location for bus ${busNumber}`, 'success');
+        }
+        
+        function publicLogout() {
+            showNotification('Logged out successfully', 'success');
+            showPublicLogin();
+        }
+        
+        // Initialize the page
+        function init() {
+            // Add some sample buses for demonstration
+            backend.buses = [
+                {
+                    busNumber: 'MH01AB1234',
+                    route: 'Mumbai to Pune',
+                    driver: 'Rajesh Kumar',
+                    conductor: 'Suresh Patel',
+                    location: { lat: 19.0760, lng: 72.8777 },
+                    active: true
+                },
+                {
+                    busNumber: 'DL02CD5678',
+                    route: 'Delhi to Jaipur',
+                    driver: 'Amit Sharma',
+                    conductor: 'Vikram Singh',
+                    location: { lat: 28.6139, lng: 77.2090 },
+                    active: true
+                },
+                {
+                    busNumber: 'KA03EF9012',
+                    route: 'Bangalore to Chennai',
+                    driver: 'Karthik Reddy',
+                    conductor: 'Mohan Das',
+                    location: { lat: 12.9716, lng: 77.5946 },
+                    active: true
+                }
+            ];
+        }
+        
+        // Initialize the page
+        init();
+    </script>
+</body>
+</html>
